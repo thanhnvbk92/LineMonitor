@@ -1,4 +1,5 @@
 using System.Windows;
+using LineMonitor.Core.Services;
 using LineMonitor.Core.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +16,7 @@ public partial class MainWindow : Window
         DataContext = _vm;
         Loaded += async (_, _) =>
         {
+            App.Services.GetRequiredService<IUpdateService>().CheckForUpdates();
             await _vm.RefreshAsync();
             await _vm.StartMonitoringAsync();
         };

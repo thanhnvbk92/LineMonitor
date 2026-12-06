@@ -1,7 +1,7 @@
 <Window x:Class="LineMonitor.SetupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Setup - Line Monitor" Height="320" Width="460"
+        Title="Setup - Line Monitor" Height="380" Width="460"
         WindowStartupLocation="CenterOwner">
     <StackPanel Margin="16">
         <TextBlock Text="Địa chỉ API (vd http://10.224.189.245:5000/)" Margin="0,0,0,2"/>
@@ -9,6 +9,9 @@
 
         <TextBlock Text="Địa chỉ SignalR Hub (vd http://10.224.189.245:5000/hubs/production)" Margin="0,0,0,2"/>
         <TextBox Text="{Binding HubUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+        <TextBlock Text="URL auto-update (tuỳ chọn, để trống = tắt)" Margin="0,0,0,2"/>
+        <TextBox Text="{Binding UpdateManifestUrl, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
 
         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
             <Button Content="Tải danh sách line" Padding="10,4" Command="{Binding LoadLinesCommand}"/>

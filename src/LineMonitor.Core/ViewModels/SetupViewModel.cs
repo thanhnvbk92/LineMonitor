@@ -16,6 +16,7 @@ public partial class SetupViewModel : ObservableObject
 
     [ObservableProperty] private string _apiBaseUrl = string.Empty;
     [ObservableProperty] private string _hubUrl = string.Empty;
+    [ObservableProperty] private string _updateManifestUrl = string.Empty;
     [ObservableProperty] private LineDto? _selectedLine;
     [ObservableProperty] private string _message = string.Empty;
 
@@ -29,6 +30,7 @@ public partial class SetupViewModel : ObservableObject
         var c = setup.Current;
         ApiBaseUrl = c.ApiBaseUrl;
         HubUrl = c.HubUrl;
+        UpdateManifestUrl = c.UpdateManifestUrl;
     }
 
     [RelayCommand]
@@ -63,7 +65,7 @@ public partial class SetupViewModel : ObservableObject
             Message = "Chưa chọn line.";
             return;
         }
-        _setup.Save(new AppConfig(SelectedLine.Id, ApiBaseUrl, HubUrl));
+        _setup.Save(new AppConfig(SelectedLine.Id, ApiBaseUrl, HubUrl, UpdateManifestUrl));
         Saved = true;
         RequestClose?.Invoke();
     }

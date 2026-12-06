@@ -71,5 +71,8 @@ public partial class App : Application
             a => Application.Current.Dispatcher.Invoke(a)));
 
         sc.AddTransient(sp => new SetupViewModel(sp.GetRequiredService<ISetupStore>()));
+
+        sc.AddSingleton<IUpdateService>(sp => new UpdateService(
+            sp.GetRequiredService<ISetupStore>(), sp.GetRequiredService<ILoggerService>()));
     }
 }
