@@ -67,6 +67,7 @@ public partial class SetupViewModel : ObservableObject
         }
         _setup.Save(new AppConfig(SelectedLine.Id, ApiBaseUrl, HubUrl, UpdateManifestUrl));
         Saved = true;
+        Message = "Đã lưu cấu hình. (Nếu đang chạy, khởi động lại app để áp dụng.)";
         RequestClose?.Invoke();
     }
 }

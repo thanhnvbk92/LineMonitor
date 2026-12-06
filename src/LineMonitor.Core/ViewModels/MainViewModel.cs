@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,9 +21,11 @@ public partial class MainViewModel : ObservableObject
     private readonly ILoggerService _logger;
     private readonly Action<Action> _dispatch;
     private readonly Dictionary<int, MachineRow> _rowByChannel = new();
+    private readonly List<MachineNode> _subscribedNodes = new();
 
     public ObservableCollection<LineNode> Tree { get; } = new();
     public ObservableCollection<MachineRow> Machines { get; } = new();
+    public ObservableCollection<MachineRow> SelectedMachines { get; } = new();
     public ObservableCollection<ModelDto> Models { get; } = new();
 
     [ObservableProperty] private ModelDto? _selectedModel;
@@ -59,7 +62,8 @@ public partial class MainViewModel : ObservableObject
         if (!_setup.IsLineConfigured)
         {
             StatusMessage = "Chưa cấu hình line. Mở Setup để chọn line.";
-            Tree.Clear(); Machines.Clear(); _rowByChannel.Clear();
+            UnsubscribeNodes();
+            Tree.Clear(); Machines.Clear(); SelectedMachines.Clear(); _rowByChannel.Clear();
             return;
         }
 
@@ -71,8 +75,9 @@ public partial class MainViewModel : ObservableObject
             var models = await _api.GetModelsAsync();
             var lineId = _setup.Current.LineId;
 
-            Tree.Clear(); Machines.Clear(); _rowByChannel.Clear(); Models.Clear();
-            foreach (var m in models) Models.Add(m);
+            UnsubscribeNodes();
+            Tree.Clear(); Machines.Clear(); SelectedMachines.Clear(); _rowByChannel.Clear(); Models.Clear();
+            foreach (var m in ModelFilter.ForLine(models, stations, lineId)) Models.Add(m);
 
             var node = _treeBuilder.Build(lines, stations, channels, lineId);
             if (node is null)
@@ -94,6 +99,8 @@ public partial class MainViewModel : ObservableObject
                     _rowByChannel[row.ChannelId] = row;
                 }
 
+            SubscribeMachineNodes(node);
+            RebuildSelected();
             StatusMessage = $"Đã tải {Machines.Count} máy của {node.Name}.";
         }
         catch (Exception ex)
@@ -181,6 +188,38 @@ public partial class MainViewModel : ObservableObject
                 OnPropertyChanged(nameof(OnlineCount));
             }
         });
+
+    private void UnsubscribeNodes()
+    {
+        foreach (var n in _subscribedNodes) n.PropertyChanged -= OnMachineNodeChanged;
+        _subscribedNodes.Clear();
+    }
+
+    private void SubscribeMachineNodes(LineNode node)
+    {
+        foreach (var st in node.Stations)
+            foreach (var mc in st.Machines)
+            {
+                mc.PropertyChanged += OnMachineNodeChanged;
+                _subscribedNodes.Add(mc);
+            }
+    }
+
+    private void OnMachineNodeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MachineNode.IsChecked))
+            _dispatch(RebuildSelected);
+    }
+
+    private void RebuildSelected()
+    {
+        SelectedMachines.Clear();
+        foreach (var line in Tree)
+            foreach (var st in line.Stations)
+                foreach (var mc in st.Machines)
+                    if (mc.IsChecked && _rowByChannel.TryGetValue(mc.ChannelId, out var row))
+                        SelectedMachines.Add(row);
+    }
 
     private static bool IsOnline(string? status)
         => string.Equals(status, "online", StringComparison.OrdinalIgnoreCase);

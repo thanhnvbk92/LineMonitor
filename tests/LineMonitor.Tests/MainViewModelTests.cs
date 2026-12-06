@@ -15,13 +15,13 @@ public class MainViewModelTests
     private sealed class FakeApi : IPmApiClient
     {
         public List<LineDto> Lines = new() { new(6, "Line 6") };
-        public List<StationDto> Stations = new() { new(10, 6, "ST01") };
+        public List<StationDto> Stations = new() { new(10, 6, "ST01", 50) };
         public List<ChannelDto> Channels = new()
         {
             new(100, 10, 6, "CH01", "AA", "online"),
             new(101, 10, 6, "CH02", "BB", "offline")
         };
-        public List<ModelDto> Models = new() { new(1, "ABC") };
+        public List<ModelDto> Models = new() { new(1, "ABC", 50), new(2, "XYZ", 99) };
         public List<(int ch, string model)> Sent = new();
         public Func<int, SendResult>? SendBehavior;
 
@@ -147,5 +147,28 @@ public class MainViewModelTests
         Assert.Empty(vm.Tree);
         Assert.Empty(vm.Machines);
         Assert.False(string.IsNullOrEmpty(vm.StatusMessage));
+    }
+
+    [Fact]
+    public async Task Refresh_FiltersModelsToLineGroups()
+    {
+        var vm = Make(new FakeApi(), new FakeHub(), out _);
+        await vm.RefreshAsync();
+        Assert.Single(vm.Models);
+        Assert.Equal("ABC", vm.Models[0].Name);
+    }
+
+    [Fact]
+    public async Task SelectedMachines_ReflectsTicks()
+    {
+        var vm = Make(new FakeApi(), new FakeHub(), out _);
+        await vm.RefreshAsync();
+        Assert.Equal(2, vm.SelectedMachines.Count);
+
+        var mc = vm.Tree[0].Stations[0].Machines.First(m => m.ChannelId == 101);
+        mc.IsChecked = false;
+
+        Assert.Single(vm.SelectedMachines);
+        Assert.Equal(100, vm.SelectedMachines[0].ChannelId);
     }
 }

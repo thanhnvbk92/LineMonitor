@@ -1,6 +1,8 @@
 using System.Windows;
+using System.Windows.Controls;
 using LineMonitor.Core.Services;
 using LineMonitor.Core.ViewModels;
+using LineMonitor.Views;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LineMonitor;
@@ -8,12 +10,19 @@ namespace LineMonitor;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm;
+    private readonly HomeView _home;
+    private readonly SettingsView _settings;
 
     public MainWindow()
     {
         InitializeComponent();
         _vm = App.Services.GetRequiredService<MainViewModel>();
         DataContext = _vm;
+
+        _home = new HomeView();          // kế thừa DataContext = MainViewModel
+        _settings = new SettingsView();  // tự set DataContext = SetupViewModel
+        ContentHost.Content = _home;
+
         Loaded += async (_, _) =>
         {
             App.Services.GetRequiredService<IUpdateService>().CheckForUpdates();
@@ -22,12 +31,9 @@ public partial class MainWindow : Window
         };
     }
 
-    private void OnSetupClick(object sender, RoutedEventArgs e)
+    private void OnNavChanged(object sender, SelectionChangedEventArgs e)
     {
-        var win = new SetupWindow { Owner = this };
-        win.ShowDialog();
-        if (win.SavedAndNeedsRestart)
-            MessageBox.Show("Đã lưu cấu hình. Khởi động lại app để áp dụng.", "Line Monitor",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+        if (ContentHost == null) return;
+        ContentHost.Content = NavList.SelectedIndex == 1 ? _settings : _home;
     }
 }

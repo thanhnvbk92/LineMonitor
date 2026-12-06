@@ -1,0 +1,78 @@
+<UserControl x:Class="LineMonitor.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:models="clr-namespace:LineMonitor.Core.Models;assembly=LineMonitor.Core"
+             TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+             FontFamily="{materialDesign:MaterialDesignFont}">
+    <DockPanel>
+        <materialDesign:ColorZone DockPanel.Dock="Top" Mode="PrimaryMid" Padding="16,10" materialDesign:ElevationAssist.Elevation="Dp4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <materialDesign:PackIcon Kind="Lock" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Line: " VerticalAlignment="Center" FontSize="15"/>
+                    <TextBlock Text="{Binding LineName}" VerticalAlignment="Center" FontSize="15" FontWeight="Bold"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox Width="200" materialDesign:HintAssist.Hint="Model mới" DisplayMemberPath="Name"
+                              Style="{StaticResource MaterialDesignComboBox}"
+                              ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}"/>
+                    <Button Content="GỬI ĐỔI MODEL" Margin="12,0,0,0" Style="{StaticResource MaterialDesignRaisedLightButton}"
+                            Command="{Binding SendChangeModelCommand}"/>
+                    <Button Margin="8,0,0,0" Style="{StaticResource MaterialDesignIconButton}" ToolTip="Làm mới"
+                            Command="{Binding RefreshCommand}">
+                        <materialDesign:PackIcon Kind="Refresh"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </materialDesign:ColorZone>
+
+        <Grid Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <materialDesign:Card Grid.Column="0" Margin="0,0,6,0" Padding="4">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Chọn máy để đổi model" Margin="8,6"
+                               Style="{StaticResource MaterialDesignBody2TextBlock}"/>
+                    <TreeView ItemsSource="{Binding Tree}">
+                        <TreeView.Resources>
+                            <HierarchicalDataTemplate DataType="{x:Type models:LineNode}" ItemsSource="{Binding Stations}">
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}" FontWeight="Bold"/>
+                            </HierarchicalDataTemplate>
+                            <HierarchicalDataTemplate DataType="{x:Type models:StationNode}" ItemsSource="{Binding Machines}">
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}"/>
+                            </HierarchicalDataTemplate>
+                            <DataTemplate DataType="{x:Type models:MachineNode}">
+                                <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}"/>
+                            </DataTemplate>
+                        </TreeView.Resources>
+                    </TreeView>
+                </DockPanel>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="1" Margin="6,0,0,0" Padding="4">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Máy đã chọn" Margin="8,6"
+                               Style="{StaticResource MaterialDesignBody2TextBlock}"/>
+                    <DataGrid ItemsSource="{Binding SelectedMachines}" Style="{StaticResource MaterialDesignDataGrid}"
+                              AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Trạm" Binding="{Binding Station}" Width="90"/>
+                            <DataGridTextColumn Header="Máy" Binding="{Binding Name}" Width="140"/>
+                            <DataGridTextColumn Header="Kết nối" Binding="{Binding OnlineText}" Width="120"/>
+                            <DataGridTextColumn Header="Trạng thái lệnh" Binding="{Binding StateText}" Width="170"/>
+                            <DataGridTextColumn Header="Lúc" Binding="{Binding UpdatedText}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </materialDesign:Card>
+        </Grid>
+    </DockPanel>
+</UserControl>
