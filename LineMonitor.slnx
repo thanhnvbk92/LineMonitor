@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/LineMonitor.Core/LineMonitor.Core.csproj" />
-    <Project Path="src/LineMonitor/LineMonitor.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/LineMonitor.Tests/LineMonitor.Tests.csproj" />
-  </Folder>
-</Solution>
