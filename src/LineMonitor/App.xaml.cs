@@ -1,0 +1,32 @@
+using System;
+using System.Windows;
+using LineMonitor.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace LineMonitor;
+
+public partial class App : Application
+{
+    public static IServiceProvider Services { get; private set; } = default!;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        var sc = new ServiceCollection();
+        ConfigureServices(sc);
+        Services = sc.BuildServiceProvider();
+
+        var logger = Services.GetRequiredService<ILoggerService>();
+        logger.Info("LineMonitor khởi động.");
+
+        var main = new MainWindow();
+        main.Show();
+    }
+
+    private static void ConfigureServices(IServiceCollection sc)
+    {
+        sc.AddSingleton<ISetupStore>(_ => new SetupStore());
+        sc.AddSingleton<ILoggerService>(_ => new FileLoggerService());
+    }
+}
