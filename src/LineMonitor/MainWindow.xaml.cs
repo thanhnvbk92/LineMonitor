@@ -11,6 +11,7 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _vm;
     private readonly HomeView _home;
+    private readonly RfmsView _rfms;
     private readonly SettingsView _settings;
 
     public MainWindow()
@@ -20,6 +21,7 @@ public partial class MainWindow : Window
         DataContext = _vm;
 
         _home = new HomeView();          // kế thừa DataContext = MainViewModel
+        _rfms = new RfmsView();          // tự set DataContext = RfmsViewModel
         _settings = new SettingsView();  // tự set DataContext = SetupViewModel
         ContentHost.Content = _home;
 
@@ -34,6 +36,11 @@ public partial class MainWindow : Window
     private void OnNavChanged(object sender, SelectionChangedEventArgs e)
     {
         if (ContentHost == null) return;
-        ContentHost.Content = NavList.SelectedIndex == 1 ? _settings : _home;
+        ContentHost.Content = NavList.SelectedIndex switch
+        {
+            1 => _rfms,
+            2 => _settings,
+            _ => _home
+        };
     }
 }

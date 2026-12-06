@@ -33,6 +33,12 @@
                     </ListBoxItem>
                     <ListBoxItem>
                         <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="LockOpenVariant" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <TextBlock Text="Mở khóa PID" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem>
+                        <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="Cog" VerticalAlignment="Center" Margin="0,0,16,0"/>
                             <TextBlock Text="Settings" VerticalAlignment="Center"/>
                         </StackPanel>

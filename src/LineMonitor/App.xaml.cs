@@ -72,7 +72,38 @@ public partial class App : Application
 
         sc.AddTransient(sp => new SetupViewModel(sp.GetRequiredService<ISetupStore>()));
 
+        // RFMS: tra cứu & mở khóa PID (TraceBackHistory). URL lấy từ config, mặc định server RFMS cũ.
+        sc.AddSingleton<IRfmsApiService>(sp =>
+        {
+            var cfg = sp.GetRequiredService<ISetupStore>().Current;
+            var baseUrl = string.IsNullOrWhiteSpace(cfg.RfmsBaseUrl)
+                ? "http://10.221.191.183:8081/"
+                : cfg.RfmsBaseUrl;
+            if (!baseUrl.EndsWith('/')) baseUrl += "/";
+            var http = new HttpClient { BaseAddress = new Uri(baseUrl), Timeout = TimeSpan.FromSeconds(60) };
+            return new RfmsApiService(http, sp.GetRequiredService<ILoggerService>());
+        });
+        sc.AddSingleton<IPidExportService>(sp => new PidExportService(sp.GetRequiredService<ILoggerService>()));
+
+        sc.AddSingleton(sp => new RfmsViewModel(
+            sp.GetRequiredService<IRfmsApiService>(),
+            sp.GetRequiredService<ILoggerService>(),
+            sp.GetRequiredService<IPidExportService>(),
+            a => Application.Current.Dispatcher.Invoke(a),
+            PickCsvSavePath));
+
         sc.AddSingleton<IUpdateService>(sp => new UpdateService(
             sp.GetRequiredService<ISetupStore>(), sp.GetRequiredService<ILoggerService>()));
+    }
+
+    /// <summary>Hộp thoại chọn nơi lưu CSV (WPF), trả về đường dẫn hoặc null nếu hủy.</summary>
+    private static string? PickCsvSavePath()
+    {
+        var sfd = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+            FileName = $"TraceResult_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+        };
+        return sfd.ShowDialog() == true ? sfd.FileName : null;
     }
 }
