@@ -21,4 +21,22 @@ public partial class MachineRow : ObservableObject
         Name = name;
         _isOnline = isOnline;
     }
+
+    // Thuộc tính hiển thị (tiếng Việt) cho binding ở DataGrid.
+    public string OnlineText => IsOnline ? "● online" : "○ offline";
+    public string StateText => CommandState switch
+    {
+        MachineCommandState.None => "— Chưa gửi",
+        MachineCommandState.Sending => "⟳ Đã gửi",
+        MachineCommandState.Running => "⟳ Đang chạy",
+        MachineCommandState.Done => "✔ Xong",
+        MachineCommandState.Failed => "✖ Lỗi",
+        MachineCommandState.Skipped => "⊘ Bỏ qua",
+        _ => string.Empty
+    };
+    public string UpdatedText => UpdatedAt?.ToString("HH:mm:ss") ?? "--";
+
+    partial void OnIsOnlineChanged(bool value) => OnPropertyChanged(nameof(OnlineText));
+    partial void OnCommandStateChanged(MachineCommandState value) => OnPropertyChanged(nameof(StateText));
+    partial void OnUpdatedAtChanged(DateTime? value) => OnPropertyChanged(nameof(UpdatedText));
 }

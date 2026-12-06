@@ -32,6 +32,11 @@ public partial class StationNode : ObservableObject
         StationId = stationId;
         Name = name;
     }
+
+    partial void OnIsCheckedChanged(bool value)
+    {
+        foreach (var m in Machines) m.IsChecked = value;
+    }
 }
 
 public partial class LineNode : ObservableObject
@@ -46,5 +51,10 @@ public partial class LineNode : ObservableObject
     {
         LineId = lineId;
         Name = name;
+    }
+
+    partial void OnIsCheckedChanged(bool value)
+    {
+        foreach (var s in Stations) s.IsChecked = value;
     }
 }

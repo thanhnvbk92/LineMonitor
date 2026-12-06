@@ -22,8 +22,21 @@ public partial class App : Application
         var logger = Services.GetRequiredService<ILoggerService>();
         logger.Info("LineMonitor khởi động.");
 
-        var main = new MainWindow();
-        main.Show();
+        var setup = Services.GetRequiredService<ISetupStore>();
+        if (!setup.IsLineConfigured)
+        {
+            new SetupWindow().ShowDialog();
+        }
+
+        if (!setup.IsLineConfigured)
+        {
+            MessageBox.Show("Chưa cấu hình line — thoát ứng dụng.", "Line Monitor",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            Shutdown();
+            return;
+        }
+
+        new MainWindow().Show();
     }
 
     private static void ConfigureServices(IServiceCollection sc)
@@ -56,5 +69,7 @@ public partial class App : Application
             sp.GetRequiredService<ILineTreeBuilder>(),
             sp.GetRequiredService<ILoggerService>(),
             a => Application.Current.Dispatcher.Invoke(a)));
+
+        sc.AddTransient(sp => new SetupViewModel(sp.GetRequiredService<ISetupStore>()));
     }
 }

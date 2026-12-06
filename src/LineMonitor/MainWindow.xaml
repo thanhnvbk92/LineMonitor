@@ -1,12 +1,73 @@
-﻿<Window x:Class="LineMonitor.MainWindow"
+<Window x:Class="LineMonitor.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:LineMonitor"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:models="clr-namespace:LineMonitor.Core.Models;assembly=LineMonitor.Core"
+        Title="Line Monitor" Height="600" Width="1000">
+    <DockPanel>
+        <!-- Thanh lệnh trên cùng -->
+        <Border DockPanel.Dock="Top" Background="#1E2761" Padding="10,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🔒 Line: " Foreground="White" FontSize="15" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding LineName}" Foreground="#CADCFC" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock Text="Model mới:" Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox Width="180" DisplayMemberPath="Name"
+                              ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}"/>
+                    <Button Content="Gửi đổi model" Margin="8,0,0,0" Padding="10,4"
+                            Command="{Binding SendChangeModelCommand}"/>
+                    <Button Content="Làm mới" Margin="8,0,0,0" Padding="10,4"
+                            Command="{Binding RefreshCommand}"/>
+                    <Button Content="Setup" Margin="8,0,0,0" Padding="10,4" Click="OnSetupClick"/>
+                </StackPanel>
+            </Grid>
+        </Border>
 
-    </Grid>
+        <!-- Thanh trạng thái dưới cùng -->
+        <Border DockPanel.Dock="Bottom" Background="#EEE" Padding="8,4">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="●" Margin="0,0,4,0"
+                           Foreground="{Binding IsConnected, Converter={StaticResource BoolToBrush}}"/>
+                <TextBlock Text="{Binding StatusMessage}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Nội dung: trái tree, phải danh sách máy -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TreeView Grid.Column="0" Margin="6" ItemsSource="{Binding Tree}">
+                <TreeView.Resources>
+                    <HierarchicalDataTemplate DataType="{x:Type models:LineNode}" ItemsSource="{Binding Stations}">
+                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}" FontWeight="Bold"/>
+                    </HierarchicalDataTemplate>
+                    <HierarchicalDataTemplate DataType="{x:Type models:StationNode}" ItemsSource="{Binding Machines}">
+                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}"/>
+                    </HierarchicalDataTemplate>
+                    <DataTemplate DataType="{x:Type models:MachineNode}">
+                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}"/>
+                    </DataTemplate>
+                </TreeView.Resources>
+            </TreeView>
+
+            <DataGrid Grid.Column="1" Margin="6" AutoGenerateColumns="False" IsReadOnly="True"
+                      ItemsSource="{Binding Machines}" HeadersVisibility="Column" CanUserAddRows="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Trạm" Binding="{Binding Station}" Width="90"/>
+                    <DataGridTextColumn Header="Máy" Binding="{Binding Name}" Width="140"/>
+                    <DataGridTextColumn Header="Kết nối" Binding="{Binding OnlineText}" Width="110"/>
+                    <DataGridTextColumn Header="Trạng thái lệnh" Binding="{Binding StateText}" Width="160"/>
+                    <DataGridTextColumn Header="Lúc" Binding="{Binding UpdatedText}" Width="90"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </DockPanel>
 </Window>
