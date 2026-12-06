@@ -29,6 +29,9 @@ public partial class App : Application
     {
         sc.AddSingleton<ISetupStore>(_ => new SetupStore());
         sc.AddSingleton<ILoggerService>(_ => new FileLoggerService());
+        sc.AddSingleton<ILineTreeBuilder, LineTreeBuilder>();
+        sc.AddSingleton<ICommandTracker, CommandTracker>();
+
         sc.AddSingleton<IPmApiClient>(sp =>
         {
             var cfg = sp.GetRequiredService<ISetupStore>().Current;
@@ -36,6 +39,12 @@ public partial class App : Application
             if (!string.IsNullOrWhiteSpace(cfg.ApiBaseUrl))
                 http.BaseAddress = new Uri(cfg.ApiBaseUrl);
             return new PmApiClient(http);
+        });
+
+        sc.AddSingleton<IProductionHubClient>(sp =>
+        {
+            var cfg = sp.GetRequiredService<ISetupStore>().Current;
+            return new ProductionHubClient(cfg.HubUrl, sp.GetRequiredService<ILoggerService>());
         });
     }
 }
