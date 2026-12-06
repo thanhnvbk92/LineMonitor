@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Windows;
 using LineMonitor.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,5 +29,13 @@ public partial class App : Application
     {
         sc.AddSingleton<ISetupStore>(_ => new SetupStore());
         sc.AddSingleton<ILoggerService>(_ => new FileLoggerService());
+        sc.AddSingleton<IPmApiClient>(sp =>
+        {
+            var cfg = sp.GetRequiredService<ISetupStore>().Current;
+            var http = new HttpClient();
+            if (!string.IsNullOrWhiteSpace(cfg.ApiBaseUrl))
+                http.BaseAddress = new Uri(cfg.ApiBaseUrl);
+            return new PmApiClient(http);
+        });
     }
 }
